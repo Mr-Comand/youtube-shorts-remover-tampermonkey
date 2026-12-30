@@ -1,0 +1,13 @@
+{
+  "name": "youtube-shorts-remover-tampermonkey",
+  "private": true,
+  "description": "Playwright tests for the YouTube Shorts remover userscripts",
+  "license": "MIT",
+  "scripts": {
+    "test": "playwright test",
+    "test:live": "LIVE_YOUTUBE=1 playwright test tests/live.spec.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
+}

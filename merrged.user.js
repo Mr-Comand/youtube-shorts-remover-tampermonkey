@@ -1,11 +1,12 @@
 // ==UserScript==
 // @name         Youtube short remover
 // @namespace    http://tampermonkey.net/
-// @version      full.1.5.1
+// @version      full.1.6
 // @description  Removes Youtube shorts from search results and watch page. Configuration Menu to the Settings at https://www.youtube.com/account_playback
 // @author       Mr_Comand
 // @license      MIT
 // @match        https://www.youtube.com/*
+// @match        https://m.youtube.com/*
 // @icon         https://www.google.com/s2/favicons?sz=64&domain=youtube.com
 // @updateURL    https://raw.githubusercontent.com/Mr-Comand/youtube-shorts-remover-tampermonkey/main/merrged.user.js
 // @downloadURL  https://raw.githubusercontent.com/Mr-Comand/youtube-shorts-remover-tampermonkey/main/merrged.user.js
@@ -60,34 +61,34 @@
 
 
 	// Define the regex pattern for the YouTube start page
-	var youtubeStartPagePattern = /^https?:\/\/(www\.)?youtube\.com\/?$/;
+	var youtubeStartPagePattern = /^https?:\/\/(www\.|m\.)?youtube\.com\/?$/;
 
 	// Define the regex pattern for the all YouTube feed pages
 	//https://www.youtube.com/feed/*
-	var youtubeFeedPagePattern = /^https?:\/\/(www\.)?youtube\.com\/((feed)|(gaming))(?!\/subscriptions.*).*$/;
+	var youtubeFeedPagePattern = /^https?:\/\/(www\.|m\.)?youtube\.com\/((feed)|(gaming))(?!\/subscriptions.*).*$/;
 
 	// Define the regex pattern for the YouTube subscriptions feed page
 	//https://www.youtube.com/feed/subscriptions
-	var youtubeSubscriptionsPagePattern = /^https?:\/\/(www\.)?youtube\.com\/feed\/subscriptions\/?$/;
+	var youtubeSubscriptionsPagePattern = /^https?:\/\/(www\.|m\.)?youtube\.com\/feed\/subscriptions\/?$/;
 
 	// Define the regex pattern for the YouTube watch pages
 	//https://www.youtube.com/watch?v=*
-	var youtubeWatchPagePattern = /^https?:\/\/(www\.)?youtube\.com\/watch\/?.*$/;
+	var youtubeWatchPagePattern = /^https?:\/\/(www\.|m\.)?youtube\.com\/watch\/?.*$/;
 
 
 	// Define the regex pattern for the YouTube shorts pages
 	//https://www.youtube.com/shorts/*
-    var youtubeShortPagePattern = /^https?:\/\/(www\.)?youtube\.com\/shorts\/(.*)$/;
+    var youtubeShortPagePattern = /^https?:\/\/(www\.|m\.)?youtube\.com\/shorts\/(.*)$/;
 
     // Define the regex pattern for the YouTube channel pages
     //https://www.youtube.com/LinusTechTips or https://www.youtube.com/@LinusTechTips ...
-    var youtubeChannelPagePattern = /^https?:\/\/(www\.)?youtube\.com\/(?!feed.*)(?!watch.*)(?!short.*)(?!playlist.*)(?!podcasts.*)(?!gaming.*)(?!results.*).+$/;
+    var youtubeChannelPagePattern = /^https?:\/\/(www\.|m\.)?youtube\.com\/(?!feed.*)(?!watch.*)(?!short.*)(?!playlist.*)(?!podcasts.*)(?!gaming.*)(?!results.*).+$/;
     // Define the regex pattern for the YouTube channel short pages
     //https://www.youtube.com/LinusTechTips/shorts or https://www.youtube.com/@LinusTechTips/shorts ...
-    var youtubeChannelShortsPagePattern = /^(https?:\/\/(?:www\.)?youtube\.com\/(?!feed.*)(?!watch.*)(?!short.*)(?!playlist.*)(?!podcasts.*)(?!gaming.*)(?!results.*).+)\/shorts\/?$/;
+    var youtubeChannelShortsPagePattern = /^(https?:\/\/(?:www\.|m\.)?youtube\.com\/(?!feed.*)(?!watch.*)(?!short.*)(?!playlist.*)(?!podcasts.*)(?!gaming.*)(?!results.*).+)\/shorts\/?$/;
     // Define the regex pattern for the YouTube search page
     //https://www.youtube.com/shorts/*
-    var youtubeSearchPagePattern = /^https?:\/\/(www\.)?youtube\.com\/results.*$/;
+    var youtubeSearchPagePattern = /^https?:\/\/(www\.|m\.)?youtube\.com\/results.*$/;
 
 	// Define the regex pattern for the Config pages
 	//https://www.youtube.com/account_playback
@@ -98,7 +99,7 @@
 		// Function to handle the custom scroll event
 		function handleScroll(event) {
             // If the event started inside the comments or an engagement panel, allow it.
-            if (event.target && event.target.closest && (event.target.closest('#comments') || event.target.closest('ytd-engagement-panel-section-list-renderer'))) {
+            if (event.target && event.target.closest && (event.target.closest('#comments') || event.target.closest('ytd-engagement-panel-section-list-renderer') || event.target.closest('ytm-engagement-panel-section-list-renderer'))) {
                 return;
             }
 			
@@ -114,6 +115,7 @@
 		}
 		window.addEventListener('scroll', handleScroll);
 		window.addEventListener('wheel', handleScroll);
+		window.addEventListener('touchmove', handleScroll, { passive: false });
 	}
 
 	function removeShorts(){
@@ -126,7 +128,7 @@
             log("Shorts page detected. Trying to redirect to watch page.");
             const match = currentURL.match(youtubeShortPagePattern)
             if (match)
-                window.location.href = "https://www.youtube.com/watch?v=" + match[2];
+                window.location.href = window.location.origin + "/watch?v=" + match[2];
             else {
                 log("Unable to find shorts id for redirect.");
                 sendToHome();
@@ -199,7 +201,7 @@
 
             // Loop through each selected element and remove it
             elementsToRemove.forEach(function (element) {
-                element.style.display = "none";
+                if (element.style.display !== "none") element.style.display = "none";
             });
 
             log("Shorts removed from channel.");
@@ -219,7 +221,7 @@
 	// Remove shorts on videoOverview
 	function removeFormVideoOverview() {
 		// Select all elements with a specific attribute
-		var elementsToRemove = document.querySelectorAll('[is-shorts],[is-reel-item-style-avatar-circle],ytd-reel-item-renderer');
+		var elementsToRemove = document.querySelectorAll('[is-shorts],[is-reel-item-style-avatar-circle],ytd-reel-item-renderer,ytm-reel-item-renderer,ytm-shorts-lockup-view-model,ytm-shorts-lockup-view-model-v2,ytm-reel-shelf-renderer,ytm-rich-section-renderer:has(ytm-shorts-lockup-view-model,ytm-shorts-lockup-view-model-v2,ytm-reel-shelf-renderer)');
 
 		// Loop through each selected element and remove it
 		elementsToRemove.forEach(function (element) {
@@ -237,13 +239,18 @@
 		elementsToRemove.forEach(function (element) {
 			element.parentNode.parentNode.removeChild(element.parentNode);
 		});
+
+		// Mobile (m.youtube.com) bottom navigation Shorts tab
+		document.querySelectorAll('ytm-pivot-bar-item-renderer:has(.pivot-shorts)').forEach(function (element) {
+			element.remove();
+		});
 	}
 
 
 	//Remove shorts from video recommendations of a video
 	function removeReelShelfRenderer() {
 		// Select all "ytd-reel-shelf-renderer" elements
-		var elementsToRemove = document.querySelectorAll('ytd-reel-shelf-renderer,grid-shelf-view-model');
+		var elementsToRemove = document.querySelectorAll('ytd-reel-shelf-renderer,grid-shelf-view-model,ytm-reel-shelf-renderer,ytm-rich-section-renderer:has(ytm-shorts-lockup-view-model,ytm-shorts-lockup-view-model-v2,ytm-reel-shelf-renderer)');
 
 		// Loop through each selected element and remove it
 		elementsToRemove.forEach(function (element) {
@@ -252,19 +259,22 @@
 	}
 	function removeByUrl() {
 		// Select all "ytd-video-renderer" elements containing a a element wit a herf containing /shorts/
-		var elementsToRemove = document.querySelectorAll('ytd-video-renderer:has([href*="/shorts/"])');
+		var elementsToRemove = document.querySelectorAll('ytd-video-renderer:has([href*="/shorts/"]),ytm-video-with-context-renderer:has([href*="/shorts/"]),ytm-compact-video-renderer:has([href*="/shorts/"])');
 		// Loop through each selected element and remove it
 		elementsToRemove.forEach(function (element) {
 			element.parentNode.removeChild(element);
 		});
 	}
 	function sendToHome(){
-		window.location.href = "https://www.youtube.com/";
+		window.location.href = window.location.origin + "/";
 	}
 
 
 	let progress = null;
 	let timeoutId;
+	let mobileTimeoutId = null;
+	// m.youtube.com has no #page-manager, so observe the mobile app root instead
+	const isMobile = document.querySelector('#page-manager') == null;
 	function handleMutations(mutationsList, observer) {
 		if (progress==null){
 			progress = document.querySelector('yt-page-navigation-progress>#progress'); 
@@ -272,6 +282,16 @@
 				observer.observe(progress, observer_config);
 				log("Added observer");
 			}
+		}
+		if (isMobile) {
+			// Throttle instead of debounce: the mobile app mutates constantly (e.g. inline previews).
+			if (mobileTimeoutId == null) {
+				mobileTimeoutId = setTimeout(() => {
+					mobileTimeoutId = null;
+					removeShorts();
+				}, 300);
+			}
+			return;
 		}
 		for(let mutation of mutationsList) {
 			if (mutation.target.id=="progress"){
@@ -314,7 +334,7 @@
 	const observer = new MutationObserver(handleMutations);
 
 	// Select the target node
-	const targetNode = document.querySelector('#page-manager'); 
+	const targetNode = document.querySelector('#page-manager') || document.querySelector('ytm-app') || document.body; 
 	// yt-page-navigation-progress#progress
 	// Options for the observer (which mutations to observe)
 	const observer_config = { childList: true, attributes: true, subtree: true,};
