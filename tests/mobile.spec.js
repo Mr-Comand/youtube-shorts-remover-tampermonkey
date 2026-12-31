@@ -68,19 +68,27 @@ for (const script of SCRIPTS) {
             await page.goto(origin + '/');
             await injectUserscript(page, script);
 
-            await expect(page.locator('#home-shorts')).toHaveCount(0);
-            await expect(page.locator('#nav-shorts')).toHaveCount(0);
+            await expect(page.locator('#home-shorts')).toBeHidden();
+            await expect(page.locator('#nav-shorts')).toBeHidden();
             await expect(page.locator('#regular-video')).toBeVisible();
             await expect(page.locator('#nav-home')).toHaveCount(1);
+        });
+
+        test('hides Shorts instead of removing them so the feed keeps loading more videos', async ({ page }) => {
+            await page.goto(origin + '/');
+            await injectUserscript(page, script);
+
+            await expect(page.locator('#home-shorts')).toBeHidden();
+            await expect(page.locator('#home-shorts')).toHaveCount(1);
         });
 
         test('removes Shorts from search results', async ({ page }) => {
             await page.goto(origin + '/results?search_query=test');
             await injectUserscript(page, script);
 
-            await expect(page.locator('#search-short')).toHaveCount(0);
-            await expect(page.locator('#search-shorts-grid')).toHaveCount(0);
-            await expect(page.locator('ytm-shorts-lockup-view-model')).toHaveCount(0);
+            await expect(page.locator('#search-short')).toBeHidden();
+            await expect(page.locator('#search-shorts-grid')).toBeHidden();
+            await expect(page.locator('#search-shorts-grid ytm-shorts-lockup-view-model')).toBeHidden();
             await expect(page.locator('#search-regular')).toBeVisible();
         });
 
@@ -88,7 +96,7 @@ for (const script of SCRIPTS) {
             await page.goto(origin + '/watch?v=abc');
             await injectUserscript(page, script);
 
-            await expect(page.locator('#related-shorts')).toHaveCount(0);
+            await expect(page.locator('#related-shorts')).toBeHidden();
             await expect(page.locator('#related-regular')).toBeVisible();
         });
 
@@ -97,7 +105,7 @@ for (const script of SCRIPTS) {
             await injectUserscript(page, script);
 
             await expect(page.locator('#tab-shorts')).toBeHidden();
-            await expect(page.locator('#channel-shorts')).toHaveCount(0);
+            await expect(page.locator('#channel-shorts')).toBeHidden();
             await expect(page.locator('#tab-videos')).toBeVisible();
         });
 
@@ -118,13 +126,13 @@ for (const script of SCRIPTS) {
         test('removes Shorts that load after the page (infinite scroll / SPA navigation)', async ({ page }) => {
             await page.goto(origin + '/');
             await injectUserscript(page, script);
-            await expect(page.locator('#home-shorts')).toHaveCount(0);
+            await expect(page.locator('#home-shorts')).toBeHidden();
 
             await page.evaluate((html) => {
                 document.querySelector('ytm-rich-grid-renderer').insertAdjacentHTML('beforeend', html);
             }, shortsShelf('late-shorts'));
 
-            await expect(page.locator('#late-shorts')).toHaveCount(0);
+            await expect(page.locator('#late-shorts')).toBeHidden();
             await expect(page.locator('#regular-video')).toBeVisible();
         });
     });

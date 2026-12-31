@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Youtube short remover
 // @namespace    http://tampermonkey.net/
-// @version      full.1.6
+// @version      full.1.6.1
 // @description  Removes Youtube shorts from search results and watch page. Configuration Menu to the Settings at https://www.youtube.com/account_playback
 // @author       Mr_Comand
 // @license      MIT
@@ -225,7 +225,7 @@
 
 		// Loop through each selected element and remove it
 		elementsToRemove.forEach(function (element) {
-			element.parentNode.removeChild(element);
+			removeElement(element);
 		});
 
 	}
@@ -242,7 +242,7 @@
 
 		// Mobile (m.youtube.com) bottom navigation Shorts tab
 		document.querySelectorAll('ytm-pivot-bar-item-renderer:has(.pivot-shorts)').forEach(function (element) {
-			element.remove();
+			removeElement(element);
 		});
 	}
 
@@ -254,7 +254,7 @@
 
 		// Loop through each selected element and remove it
 		elementsToRemove.forEach(function (element) {
-			element.parentNode.removeChild(element);
+			removeElement(element);
 		});
 	}
 	function removeByUrl() {
@@ -262,8 +262,17 @@
 		var elementsToRemove = document.querySelectorAll('ytd-video-renderer:has([href*="/shorts/"]),ytm-video-with-context-renderer:has([href*="/shorts/"]),ytm-compact-video-renderer:has([href*="/shorts/"])');
 		// Loop through each selected element and remove it
 		elementsToRemove.forEach(function (element) {
-			element.parentNode.removeChild(element);
+			removeElement(element);
 		});
+	}
+	// On mobile, hide instead of removing: the m.youtube.com feed keeps references to its
+	// items and stops loading more videos when they are removed from the DOM.
+	function removeElement(element) {
+		if (isMobile) {
+			if (element.style.display !== "none") element.style.setProperty("display", "none", "important");
+		} else if (element.parentNode) {
+			element.parentNode.removeChild(element);
+		}
 	}
 	function sendToHome(){
 		window.location.href = window.location.origin + "/";
@@ -339,7 +348,8 @@
 	// Options for the observer (which mutations to observe)
 	const observer_config = { childList: true, attributes: true, subtree: true,};
 	// Start observing the target node for configured mutations
-	observer.observe(targetNode, observer_config);
+	// Mobile: only react to added/removed nodes; attribute changes (e.g. inline previews) are constant there
+	observer.observe(targetNode, isMobile ? { childList: true, subtree: true } : observer_config);
 	
 	removeShorts();
 	if (config.c_removeSidebar){
