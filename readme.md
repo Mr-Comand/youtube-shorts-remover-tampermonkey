@@ -2,7 +2,7 @@
 
 ## Description
 
-This userscript removes YouTube Shorts from various pages on the YouTube website, including search results, watch pages, subscription feeds, and more. It provides configurable options to control which pages Shorts are removed from.
+This userscript removes YouTube Shorts from various pages on the YouTube website (desktop `www.youtube.com` and mobile `m.youtube.com`), including search results, watch pages, subscription feeds, and more. It provides configurable options to control which pages Shorts are removed from.
 
 ## Features
 
@@ -14,6 +14,7 @@ This userscript removes YouTube Shorts from various pages on the YouTube website
   - Channel pages
   - Search results
 - Disable YouTube Shorts pages.
+- Works on the mobile website (`m.youtube.com`), including the Shorts tab in the bottom navigation bar.
 - Configurable options to enable/disable Shorts removal on specific pages
 - Disables scrolling on YouTube Shorts pages
 - Logs removal activity to the browser console
@@ -64,6 +65,18 @@ The script provides the following configuration options:
 ## Usage
 
 - Once the script is installed and configured (if necessary), it will automatically remove YouTube Shorts from the specified pages whenever you visit them on the YouTube website.
+
+## Tests
+
+The scripts are tested with [Playwright](https://playwright.dev/) against offline desktop and mobile page fixtures:
+
+```sh
+npm install
+npx playwright install chromium
+npm test
+```
+
+`npm run test:live` additionally runs a smoke test against the real `m.youtube.com` (requires network access).
 
 ## License
 
